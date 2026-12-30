@@ -1,0 +1,65 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: gv-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-gajendravilas_db}
+      POSTGRES_USER: ${POSTGRES_USER:-gajendravilas}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-gajendravilas_dev_pass}
+    volumes:
+      - gv_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-gajendravilas} -d ${POSTGRES_DB:-gajendravilas_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - gv-internal
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: gv-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-gajendravilas_db}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-gajendravilas}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-gajendravilas_dev_pass}
+      APP_JWT_SECRET: ${APP_JWT_SECRET:-Z2FqZW5kcmF2aWxhcy1kZXYtand0LXNlY3JldC1rZXktbXVzdC1iZS1yZXBsYWNlZC1pbi1wcm9kdWN0aW9uLTIwMjY=}
+      APP_CORS_ALLOWED_ORIGINS: ${APP_CORS_ALLOWED_ORIGINS:-http://localhost:4200,http://localhost:80,http://localhost}
+      RAZORPAY_ENABLED: ${RAZORPAY_ENABLED:-false}
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-rzp_test_gajendravilas_dev}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-rzp_test_secret_gajendravilas_dev}
+      RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-whsec_gajendravilas_dev}
+    ports:
+      - "8080:8080"
+    networks:
+      - gv-internal
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: gv-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "4200:80"
+    networks:
+      - gv-internal
+
+volumes:
+  gv_pgdata:
+
+networks:
+  gv-internal:
+    driver: bridge
