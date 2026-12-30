@@ -34,7 +34,7 @@ services:
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-gajendravilas}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
       APP_JWT_SECRET: ${APP_JWT_SECRET:?APP_JWT_SECRET is required}
-      APP_CORS_ALLOWED_ORIGINS: ${APP_CORS_ALLOWED_ORIGINS:-https://store.gajendravilas.com,https://gajendravilas.com,https://www.gajendravilas.com}
+      APP_CORS_ALLOWED_ORIGINS: ${APP_CORS_ALLOWED_ORIGINS:-https://test.gajendravilas.com,https://store.gajendravilas.com,https://gajendravilas.com,https://www.gajendravilas.com}
       APP_BOOTSTRAP_ADMIN_EMAIL: ${APP_BOOTSTRAP_ADMIN_EMAIL:-admin@gajendravilas.com}
       APP_BOOTSTRAP_ADMIN_PASSWORD: ${APP_BOOTSTRAP_ADMIN_PASSWORD:?APP_BOOTSTRAP_ADMIN_PASSWORD is required}
       RAZORPAY_ENABLED: ${RAZORPAY_ENABLED:-false}
