@@ -21,8 +21,8 @@ public interface ProductRepository extends JpaRepository<Product, UUID> {
             LEFT JOIN p.variants v
             WHERE p.deletedAt IS NULL AND p.active = true AND p.published = true
               AND p.category.active = true
-              AND (:categorySlug IS NULL OR p.category.slug = :categorySlug)
-              AND (:search IS NULL OR LOWER(p.name) LIKE LOWER(CONCAT('%', :search, '%'))
+              AND (:categorySlug = '' OR p.category.slug = :categorySlug)
+              AND (:search = '' OR LOWER(p.name) LIKE LOWER(CONCAT('%', :search, '%'))
                    OR LOWER(COALESCE(p.shortDescription, '')) LIKE LOWER(CONCAT('%', :search, '%')))
               AND (:bestSeller IS NULL OR p.bestSeller = :bestSeller)
               AND (:featured IS NULL OR p.featured = :featured)

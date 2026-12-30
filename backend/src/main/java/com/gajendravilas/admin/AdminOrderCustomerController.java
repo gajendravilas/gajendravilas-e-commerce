@@ -53,7 +53,7 @@ public class AdminOrderCustomerController {
                 throw ApiException.badRequest("Invalid order status: " + status);
             }
         }
-        String query = (q != null && !q.isBlank()) ? q.trim() : null;
+        String query = (q != null && !q.isBlank()) ? q.trim() : "";
         Page<Order> res = orderRepository.searchAdmin(st, query, PageRequest.of(page, size));
         return ResponseEntity.ok(ApiResponse.ok(PageResponse.<OrderDtos.OrderDto>builder()
                 .content(res.getContent().stream().map(orderService::toDto).toList())
@@ -116,7 +116,7 @@ public class AdminOrderCustomerController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size
     ) {
-        String query = (q != null && !q.isBlank()) ? q.trim() : null;
+        String query = (q != null && !q.isBlank()) ? q.trim() : "";
         Page<User> users = userRepository.searchCustomers(query, PageRequest.of(page, size));
         List<Map<String, Object>> list = users.getContent().stream().map(u -> {
             Map<String, Object> m = new LinkedHashMap<>();

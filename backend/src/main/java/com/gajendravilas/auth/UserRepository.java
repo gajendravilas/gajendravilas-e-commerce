@@ -16,7 +16,7 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     @Query("""
             SELECT DISTINCT u FROM User u JOIN u.roles r
             WHERE u.deletedAt IS NULL AND r.name = 'CUSTOMER'
-            AND (:q IS NULL OR LOWER(u.fullName) LIKE LOWER(CONCAT('%', :q, '%'))
+            AND (:q = '' OR LOWER(u.fullName) LIKE LOWER(CONCAT('%', :q, '%'))
                  OR LOWER(u.email) LIKE LOWER(CONCAT('%', :q, '%'))
                  OR LOWER(COALESCE(u.phone, '')) LIKE LOWER(CONCAT('%', :q, '%')))
             """)

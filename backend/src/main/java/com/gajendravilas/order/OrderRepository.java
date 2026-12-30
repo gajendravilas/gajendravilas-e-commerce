@@ -20,7 +20,7 @@ public interface OrderRepository extends JpaRepository<Order, UUID> {
     @Query("""
             SELECT o FROM Order o
             WHERE (:status IS NULL OR o.status = :status)
-              AND (:q IS NULL OR LOWER(o.orderNumber) LIKE LOWER(CONCAT('%', :q, '%'))
+              AND (:q = '' OR LOWER(o.orderNumber) LIKE LOWER(CONCAT('%', :q, '%'))
                    OR LOWER(o.customerName) LIKE LOWER(CONCAT('%', :q, '%'))
                    OR LOWER(o.customerEmail) LIKE LOWER(CONCAT('%', :q, '%'))
                    OR LOWER(o.customerPhone) LIKE LOWER(CONCAT('%', :q, '%')))

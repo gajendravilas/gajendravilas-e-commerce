@@ -61,8 +61,8 @@ public class CatalogService {
             default -> Sort.by(Sort.Direction.DESC, "bestSeller", "featured", "createdAt");
         };
         Pageable pageable = PageRequest.of(Math.max(0, page), Math.min(50, Math.max(1, size)), sort);
-        String q = (search != null && !search.isBlank()) ? search.trim() : null;
-        String cat = (categorySlug != null && !categorySlug.isBlank()) ? categorySlug.trim() : null;
+        String q = (search != null && !search.isBlank()) ? search.trim() : "";
+        String cat = (categorySlug != null && !categorySlug.isBlank()) ? categorySlug.trim() : "";
         Page<Product> result = productRepository.searchStorefront(
                 cat, q, bestSeller, featured, festivalSpecial, giftHamper, minPrice, maxPrice, pageable
         );
