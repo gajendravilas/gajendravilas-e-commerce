@@ -1,15 +1,17 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { StorefrontService } from '../../core/storefront.service';
 import { ToastService } from '../../core/toast.service';
+import { I18nService } from '../../core/i18n.service';
 import { Category, HomepageBanner, Product, ProductReview, StoreLocation } from '../../core/models';
 import { ProductCardComponent } from '../../shared/product-card.component';
 
 @Component({
   selector: 'gv-home',
   standalone: true,
-  imports: [CommonModule, RouterLink, ProductCardComponent],
+  imports: [CommonModule, RouterLink, FormsModule, ProductCardComponent],
   template: `
     <!-- 1. Full-Bleed Editorial Hero Banner (Gemini Reference Pattern) -->
     <section class="gv-hero">
@@ -18,15 +20,15 @@ import { ProductCardComponent } from '../../shared/product-card.component';
         <div class="gv-hero__bg" [style.backgroundImage]="'url(' + (slide.imageUrl || 'https://www.gajendravilas.com/assets/hero_food_composition.jpg') + ')'">
           <div class="gv-hero__overlay"></div>
           <div class="gv-container gv-hero__content">
-            <span class="gv-eyebrow">{{ slide.eyebrow || 'VIRUDHUNAGAR • SINCE 1978' }}</span>
-            <h1 class="gv-serif">{{ slide.title }}</h1>
-            <p class="gv-hero__sub">{{ slide.subtitle }}</p>
+            <span class="gv-eyebrow">{{ i18n.lang() === 'ta' ? i18n.t('heroEyebrow') : (slide.eyebrow || 'VIRUDHUNAGAR • SINCE 1978') }}</span>
+            <h1 class="gv-serif">{{ i18n.lang() === 'ta' ? i18n.t('heroTitle') : slide.title }}</h1>
+            <p class="gv-hero__sub">{{ i18n.lang() === 'ta' ? i18n.t('heroSub') : slide.subtitle }}</p>
             <div class="gv-hero__ctas">
               <a [routerLink]="slide.ctaLink || '/products'" class="gv-btn gv-btn--primary gv-btn--pill">
-                {{ slide.ctaLabel || 'Shop Now' }} →
+                {{ i18n.t('shopNow') }} →
               </a>
-              <a routerLink="/products" class="gv-btn gv-btn--glass gv-btn--pill">
-                Explore Our Collection
+              <a routerLink="/quick-order" class="gv-btn gv-btn--glass gv-btn--pill">
+                ⚡ {{ i18n.t('quickOrderCta') }}
               </a>
             </div>
 
@@ -51,6 +53,25 @@ import { ProductCardComponent } from '../../shared/product-card.component';
               <a routerLink="/products" class="gv-btn gv-btn--glass gv-btn--pill">Explore Our Collection</a>
             </div>
           </div>
+        </div>
+      }
+    </section>
+
+    <!-- 1B. Tamil Nadu Local Same-Day Delivery & Pincode Checker Strip -->
+    <section class="gv-tn-strip">
+      <div class="gv-container gv-tn-strip__inner">
+        <div class="gv-tn-strip__copy">
+          <strong>{{ i18n.t('checkDelivery') }}</strong>
+          <span>Virudhunagar Same-Day (626001) • Madurai Next-Day • Chennai & Coimbatore Express • 4 Branch Pickup</span>
+        </div>
+        <div class="gv-tn-strip__form">
+          <input type="text" [(ngModel)]="homePincode" maxlength="6" placeholder="Pincode (e.g. 626001)" (keyup.enter)="checkHomePincode()" />
+          <button type="button" class="gv-btn gv-btn--dark gv-btn--sm" (click)="checkHomePincode()">{{ i18n.t('checkBtn') }}</button>
+        </div>
+      </div>
+      @if (homePincodeResult(); as r) {
+        <div class="gv-container gv-tn-strip__res" [class.ok]="r.serviceable">
+          {{ r.serviceable ? ('✓ ' + r.areaName + ', ' + r.city + ' — ' + (r.sameDayAvailable ? 'Same-Day Delivery Available!' : ('Est. ' + r.estimatedDays + ' day(s)')) + ' • Free delivery above ₹' + r.freeDeliveryThreshold) : r.message }}
         </div>
       }
     </section>
@@ -94,6 +115,25 @@ import { ProductCardComponent } from '../../shared/product-card.component';
               {{ fb.ctaLabel || 'Explore' }} →
             </a>
           </div>
+        </div>
+      }
+    </section>
+
+    <!-- 1B. Tamil Nadu Local Same-Day Delivery & Pincode Checker Strip -->
+    <section class="gv-tn-strip">
+      <div class="gv-container gv-tn-strip__inner">
+        <div class="gv-tn-strip__copy">
+          <strong>{{ i18n.t('checkDelivery') }}</strong>
+          <span>Virudhunagar Same-Day (626001) • Madurai Next-Day • Chennai & Coimbatore Express • 4 Branch Pickup</span>
+        </div>
+        <div class="gv-tn-strip__form">
+          <input type="text" [(ngModel)]="homePincode" maxlength="6" placeholder="Pincode (e.g. 626001)" (keyup.enter)="checkHomePincode()" />
+          <button type="button" class="gv-btn gv-btn--dark gv-btn--sm" (click)="checkHomePincode()">{{ i18n.t('checkBtn') }}</button>
+        </div>
+      </div>
+      @if (homePincodeResult(); as r) {
+        <div class="gv-container gv-tn-strip__res" [class.ok]="r.serviceable">
+          {{ r.serviceable ? ('✓ ' + r.areaName + ', ' + r.city + ' — ' + (r.sameDayAvailable ? 'Same-Day Delivery Available!' : ('Est. ' + r.estimatedDays + ' day(s)')) + ' • Free delivery above ₹' + r.freeDeliveryThreshold) : r.message }}
         </div>
       }
     </section>
@@ -239,6 +279,19 @@ import { ProductCardComponent } from '../../shared/product-card.component';
     }
 
     <!-- 10. Store Locations Preview & WhatsApp Contact -->
+    <section class="gv-container" style="margin-bottom: 12px;">
+      <div class="gv-bulk-card">
+        <div>
+          <span class="gv-eyebrow">{{ i18n.t('bulkEyebrow') }}</span>
+          <h3 class="gv-serif">{{ i18n.t('bulkTitle') }}</h3>
+          <p>{{ i18n.t('bulkSub') }}</p>
+        </div>
+        <a href="https://wa.me/919345960019?text=Vanakkam%20Gajendra%20Vilas!%20I%20would%20like%20to%20enquire%20about%20bulk%20%2F%20wedding%20%2F%20festival%20sweet%20boxes." target="_blank" rel="noopener" class="gv-btn gv-btn--primary gv-btn--pill">
+          {{ i18n.t('bulkCta') }} →
+        </a>
+      </div>
+    </section>
+
     <section class="gv-section">
       <div class="gv-container">
         <div class="gv-section-header">
@@ -273,6 +326,52 @@ import { ProductCardComponent } from '../../shared/product-card.component';
     </section>
   `,
   styles: [`
+    .gv-tn-strip {
+      background: #fff;
+      border-bottom: 1px solid var(--gv-border-hairline);
+      padding: 16px 0;
+      &__inner {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      &__copy {
+        strong { display: block; font-size: 0.92rem; color: var(--gv-text-primary); }
+        span { font-size: 0.78rem; color: var(--gv-text-muted); }
+      }
+      &__form {
+        display: flex;
+        gap: 8px;
+        input {
+          width: 185px;
+          padding: 8px 12px;
+          border: 1px solid var(--gv-border-strong);
+          border-radius: var(--gv-radius-sm);
+          font-size: 0.84rem;
+        }
+      }
+      &__res {
+        margin-top: 8px;
+        font-size: 0.82rem;
+        color: var(--gv-warning);
+        &.ok { color: var(--gv-success); font-weight: 600; }
+      }
+    }
+    .gv-bulk-card {
+      background: var(--gv-bg-cream);
+      border: 1px solid var(--gv-accent-gold);
+      border-radius: var(--gv-radius-xl);
+      padding: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      h3 { margin: 6px 0 8px; font-size: 1.5rem; }
+      p { margin: 0; max-width: 600px; font-size: 0.9rem; color: var(--gv-text-body); }
+    }
     .gv-hero__bg {
       position: relative;
       min-height: 520px;
@@ -549,6 +648,10 @@ import { ProductCardComponent } from '../../shared/product-card.component';
 export class HomeComponent implements OnInit {
   readonly storefront = inject(StorefrontService);
   private readonly toast = inject(ToastService);
+  readonly i18n = inject(I18nService);
+
+  homePincode = '';
+  readonly homePincodeResult = signal<any>(null);
 
   readonly categories = signal<Category[]>([]);
   readonly bestSellers = signal<Product[]>([]);
@@ -590,5 +693,10 @@ export class HomeComponent implements OnInit {
     this.copied.set(true);
     this.toast.success(`Coupon code ${code} copied!`);
     setTimeout(() => this.copied.set(false), 2500);
+  }
+
+  checkHomePincode(): void {
+    if (!this.homePincode.trim()) return;
+    this.storefront.checkPincode(this.homePincode.trim()).subscribe((r) => this.homePincodeResult.set(r.data));
   }
 }

@@ -8,6 +8,11 @@ export const routes: Routes = [
     title: 'Gajendra Vilas – Raja Sweets & Snacks | Virudhunagar Since 1978'
   },
   {
+    path: 'quick-order',
+    loadComponent: () => import('./features/quick-order/quick-order.component').then((m) => m.QuickOrderComponent),
+    title: 'Quick Order Menu | Gajendra Vilas'
+  },
+  {
     path: 'products',
     loadComponent: () => import('./features/catalog/product-list.component').then((m) => m.ProductListComponent),
     title: 'Shop Sweets & Snacks | Gajendra Vilas'

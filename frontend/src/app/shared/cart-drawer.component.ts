@@ -90,6 +90,9 @@ import { ToastService } from '../core/toast.service';
               <button class="gv-btn gv-btn--dark gv-btn--pill gv-btn--block" (click)="goToCheckout()">
                 Proceed to Checkout →
               </button>
+              <button type="button" class="gv-btn gv-btn--outline gv-btn--pill gv-btn--block gv-wa-bag-btn" (click)="orderOnWhatsApp()">
+                Order This Bag on WhatsApp
+              </button>
               <a routerLink="/cart" (click)="cartService.closeDrawer()" class="gv-view-bag-link">View Full Bag</a>
             </div>
           }
@@ -264,6 +267,12 @@ import { ToastService } from '../core/toast.service';
       font-weight: 700;
       color: var(--gv-text-primary);
     }
+    .gv-wa-bag-btn {
+      margin-top: 8px;
+      border-color: #1F7A4C;
+      color: #1F7A4C;
+      &:hover { background: #ECFDF3; }
+    }
     .gv-view-bag-link {
       display: block;
       text-align: center;
@@ -312,5 +321,14 @@ export class CartDrawerComponent {
   goToCheckout(): void {
     this.cartService.closeDrawer();
     this.router.navigate(['/checkout']);
+  }
+
+  orderOnWhatsApp(): void {
+    const c = this.cartService.cart();
+    if (!c || c.items.length === 0) return;
+    const lines = c.items.map((i) => `• ${i.productName} (${i.variantLabel}) × ${i.quantity} = ₹${i.lineSubtotal}`);
+    const couponLine = c.couponCode ? `\nCoupon: ${c.couponCode} (−₹${c.discountAmount})` : '';
+    const msg = `Vanakkam Gajendra Vilas! I would like to place this order:\n${lines.join('\n')}${couponLine}\nEstimated Total: ₹${c.totalAmount}\nPlease confirm delivery/pickup.`;
+    window.open(`https://wa.me/919345960019?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
   }
 }

@@ -82,6 +82,13 @@ declare global {
               </div>
 
               @if (form.fulfillmentType === 'DELIVERY') {
+                <div class="gv-tn-presets">
+                  <span>Quick Tamil Nadu Cities:</span>
+                  <button type="button" (click)="setCityPreset('Virudhunagar', '626001')">Virudhunagar (Same-Day)</button>
+                  <button type="button" (click)="setCityPreset('Madurai', '625001')">Madurai</button>
+                  <button type="button" (click)="setCityPreset('Chennai', '600001')">Chennai</button>
+                  <button type="button" (click)="setCityPreset('Coimbatore', '641001')">Coimbatore</button>
+                </div>
                 <div class="gv-field">
                   <label>Street Address *</label>
                   <input type="text" [(ngModel)]="form.deliveryAddressLine1" name="addr1" required placeholder="Door No, Street Name" />
@@ -150,7 +157,7 @@ declare global {
               <div class="gv-radio-row">
                 <label [class.active]="form.paymentMethod === 'RAZORPAY'">
                   <input type="radio" [(ngModel)]="form.paymentMethod" name="paymentMethod" value="RAZORPAY" />
-                  <span>Online Payment (UPI / Cards / Net Banking via Razorpay)</span>
+                  <span>GPay / PhonePe / UPI / Cards (Razorpay)</span>
                 </label>
                 @if (codEnabled()) {
                   <label [class.active]="form.paymentMethod === 'COD'">
@@ -218,6 +225,25 @@ declare global {
         font-size: 0.86rem;
         font-weight: 600;
         &.active { border-color: var(--gv-accent-primary); background: var(--gv-accent-soft); }
+      }
+    }
+    .gv-tn-presets {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 14px;
+      span { font-size: 0.76rem; color: var(--gv-text-muted); font-weight: 600; }
+      button {
+        padding: 4px 10px;
+        border-radius: var(--gv-radius-pill);
+        border: 1px solid var(--gv-border-strong);
+        background: var(--gv-bg-cream);
+        font-size: 0.74rem;
+        font-weight: 600;
+        color: var(--gv-text-primary);
+        cursor: pointer;
+        &:hover { border-color: var(--gv-accent-primary); color: var(--gv-accent-primary); }
       }
     }
     .gv-zone-msg { font-size: 0.8rem; color: var(--gv-warning); margin: 4px 0 0; &.ok { color: var(--gv-success); } }
@@ -305,6 +331,13 @@ export class CheckoutComponent implements OnInit {
     if (this.form.deliveryPincode?.length === 6) {
       this.storefront.checkPincode(this.form.deliveryPincode).subscribe((r) => this.zoneInfo.set(r.data));
     }
+  }
+
+  setCityPreset(city: string, pincode: string): void {
+    this.form.deliveryCity = city;
+    this.form.deliveryState = 'Tamil Nadu';
+    this.form.deliveryPincode = pincode;
+    this.checkZone();
   }
 
   placeOrder(): void {

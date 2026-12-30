@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { AuthService } from '../core/auth.service';
 import { CartService } from '../core/cart.service';
 import { StorefrontService } from '../core/storefront.service';
+import { I18nService } from '../core/i18n.service';
 
 @Component({
   selector: 'gv-header',
@@ -33,25 +34,28 @@ import { StorefrontService } from '../core/storefront.service';
             <img [src]="storefront.settings()['brand.logo_url'] || 'https://www.gajendravilas.com/assets/logo.png'" alt="Gajendra Vilas Logo" class="gv-brand__logo" />
             <div class="gv-brand__text">
               <span class="gv-brand__name gv-serif">Gajendra Vilas</span>
-              <span class="gv-brand__sub">VIRUDHUNAGAR • SINCE 1978</span>
+              <span class="gv-brand__sub">{{ i18n.t('brandSub') }}</span>
             </div>
           </a>
         </div>
 
         <nav class="gv-nav gv-desktop-only" aria-label="Primary navigation">
-          <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
-          <a routerLink="/products" routerLinkActive="active">Shop All</a>
-          <a [routerLink]="['/products']" [queryParams]="{ category: 'ghee-sweets' }">Ghee Sweets</a>
-          <a [routerLink]="['/products']" [queryParams]="{ category: 'halwa' }">Halwa</a>
-          <a [routerLink]="['/products']" [queryParams]="{ category: 'savouries' }">Savouries</a>
-          <a [routerLink]="['/products']" [queryParams]="{ category: 'gift-boxes' }">Gift Hampers</a>
-          <a routerLink="/stores" routerLinkActive="active">Stores</a>
+          <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">{{ i18n.t('home') }}</a>
+          <a routerLink="/quick-order" routerLinkActive="active" class="gv-nav__quick">⚡ {{ i18n.t('quickOrder') }}</a>
+          <a routerLink="/products" routerLinkActive="active">{{ i18n.t('shopAll') }}</a>
+          <a [routerLink]="['/products']" [queryParams]="{ category: 'ghee-sweets' }">{{ i18n.t('gheeSweets') }}</a>
+          <a [routerLink]="['/products']" [queryParams]="{ category: 'halwa' }">{{ i18n.t('halwa') }}</a>
+          <a [routerLink]="['/products']" [queryParams]="{ category: 'savouries' }">{{ i18n.t('savouries') }}</a>
+          <a routerLink="/stores" routerLinkActive="active">{{ i18n.t('stores') }}</a>
           @if (auth.isAdmin()) {
             <a routerLink="/admin" class="gv-nav__admin">Admin</a>
           }
         </nav>
 
         <div class="gv-header__actions">
+          <button class="gv-lang-btn" (click)="i18n.toggle()" [attr.aria-label]="'Switch language'">
+            {{ i18n.lang() === 'en' ? 'தமிழ்' : 'EN' }}
+          </button>
           <button class="gv-icon-btn" (click)="searchOpen.set(!searchOpen())" aria-label="Search products">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           </button>
@@ -102,7 +106,10 @@ import { StorefrontService } from '../core/storefront.service';
 
         <div class="gv-nav-drawer__links">
           <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="drawerOpen.set(false)">
-            <span>Home</span><span>→</span>
+            <span>{{ i18n.t('home') }}</span><span>→</span>
+          </a>
+          <a routerLink="/quick-order" routerLinkActive="active" (click)="drawerOpen.set(false)">
+            <span>⚡ {{ i18n.t('quickOrder') }}</span><span>→</span>
           </a>
           <a routerLink="/products" routerLinkActive="active" (click)="drawerOpen.set(false)">
             <span>Shop All Sweets & Snacks</span><span>→</span>
@@ -139,6 +146,25 @@ import { StorefrontService } from '../core/storefront.service';
         </div>
       </aside>
     }
+
+    <!-- Sticky Mobile Bottom Navigation Bar (Tamil Nadu Local Mobile App Flow) -->
+    <nav class="gv-mobile-bar" aria-label="Quick mobile navigation">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        <span>🏠</span><small>{{ i18n.t('home') }}</small>
+      </a>
+      <a routerLink="/quick-order" routerLinkActive="active">
+        <span>⚡</span><small>{{ i18n.t('quickOrder') }}</small>
+      </a>
+      <a routerLink="/products" routerLinkActive="active">
+        <span>🍬</span><small>{{ i18n.t('shopAll') }}</small>
+      </a>
+      <button type="button" (click)="cart.openDrawer()">
+        <span>🛍️</span><small>Bag ({{ cart.itemCount() }})</small>
+      </button>
+      <a href="https://wa.me/919345960019?text=Vanakkam%20Gajendra%20Vilas!%20I%20would%20like%20to%20order%20sweets%20%26%20snacks." target="_blank" rel="noopener">
+        <span>💬</span><small>WhatsApp</small>
+      </a>
+    </nav>
   `,
   styles: [`
     .gv-announce {
@@ -224,6 +250,49 @@ import { StorefrontService } from '../core/storefront.service';
       position: relative;
       transition: color var(--gv-transition);
       &:hover, &.active { color: var(--gv-accent-primary); }
+    }
+    .gv-nav__quick {
+      color: var(--gv-accent-primary) !important;
+      font-weight: 700 !important;
+    }
+    .gv-lang-btn {
+      border: 1px solid var(--gv-border-strong);
+      background: #fff;
+      color: var(--gv-surface-dark);
+      border-radius: var(--gv-radius-pill);
+      padding: 5px 11px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      &:hover { border-color: var(--gv-accent-primary); color: var(--gv-accent-primary); }
+    }
+    .gv-mobile-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 44;
+      background: #fff;
+      border-top: 1px solid var(--gv-border-hairline);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px;
+      box-shadow: 0 -4px 16px rgba(29, 18, 13, 0.08);
+      @media (min-width: 1024px) { display: none; }
+      a, button {
+        border: none;
+        background: transparent;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        color: var(--gv-text-body);
+        cursor: pointer;
+        padding: 4px 2px;
+        span { font-size: 1.05rem; line-height: 1; }
+        small { font-size: 0.66rem; font-weight: 600; }
+        &.active { color: var(--gv-accent-primary); }
+      }
     }
     .gv-nav__admin {
       background: var(--gv-accent-soft);
@@ -353,6 +422,7 @@ export class HeaderComponent {
   readonly auth = inject(AuthService);
   readonly cart = inject(CartService);
   readonly storefront = inject(StorefrontService);
+  readonly i18n = inject(I18nService);
   private readonly router = inject(Router);
 
   readonly drawerOpen = signal(false);
