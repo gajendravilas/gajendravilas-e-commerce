@@ -55,6 +55,7 @@ services:
       - "443:443"
     volumes:
       - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./infra/caddy/coming-soon:/srv/coming-soon:ro
       - gv_caddy_data:/data
       - gv_caddy_config:/config
     networks:
