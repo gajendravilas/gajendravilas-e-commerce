@@ -168,7 +168,19 @@ declare global {
               </div>
             </section>
 
-            <button type="submit" class="gv-btn gv-btn--primary gv-btn--pill gv-btn--block" [disabled]="submitting()">
+            @if (cartService.cart() && cartService.cart()!.subtotal < (cartService.cart()!.minOrderAmount || 500)) {
+              <div style="background: var(--gv-warning-bg); color: var(--gv-warning); border: 1px solid #F2D08B; padding: 12px 16px; border-radius: 10px; margin-bottom: 14px; font-size: 0.86rem;">
+                <strong>Minimum Order ₹{{ (cartService.cart()!.minOrderAmount || 500) | number:'1.0-0' }} Required:</strong>
+                Please add ₹{{ ((cartService.cart()!.minOrderAmount || 500) - cartService.cart()!.subtotal) | number:'1.0-0' }} more to your bag to place an order.
+                <a routerLink="/quick-order" style="color: var(--gv-accent-primary); font-weight: 700; margin-left: 8px;">Add items →</a>
+              </div>
+            }
+
+            <button
+              type="submit"
+              class="gv-btn gv-btn--primary gv-btn--pill gv-btn--block"
+              [disabled]="submitting() || (cartService.cart() != null && cartService.cart()!.subtotal < (cartService.cart()!.minOrderAmount || 500))"
+            >
               {{ submitting() ? 'Processing Secure Order...' : (form.paymentMethod === 'RAZORPAY' ? 'Pay Securely with Razorpay →' : 'Place Order (Cash on Delivery) →') }}
             </button>
           </form>

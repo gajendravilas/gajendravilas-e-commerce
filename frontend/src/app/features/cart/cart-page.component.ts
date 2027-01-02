@@ -55,9 +55,18 @@ import { ToastService } from '../../core/toast.service';
             <div class="gv-line"><span>Estimated GST</span><span>₹{{ c.taxAmount | number:'1.2-2' }}</span></div>
             <div class="gv-line"><span>Estimated Delivery</span><span>{{ c.estimatedDeliveryCharge === 0 ? 'FREE' : ('₹' + (c.estimatedDeliveryCharge | number:'1.2-2')) }}</span></div>
             <div class="gv-line gv-grand"><span>Payable Total</span><span>₹{{ c.totalAmount | number:'1.2-2' }}</span></div>
-            <a routerLink="/checkout" class="gv-btn gv-btn--primary gv-btn--pill gv-btn--block" style="margin-top: 16px;">
-              Proceed to Checkout →
-            </a>
+            @if (c.subtotal < (c.minOrderAmount || 500)) {
+              <p style="background: var(--gv-warning-bg); color: var(--gv-warning); padding: 10px 12px; border-radius: 8px; font-size: 0.82rem; margin: 12px 0 0;">
+                Minimum order is <strong>₹{{ (c.minOrderAmount || 500) | number:'1.0-0' }}</strong>. Add ₹{{ ((c.minOrderAmount || 500) - c.subtotal) | number:'1.0-0' }} more to proceed.
+              </p>
+              <a routerLink="/quick-order" class="gv-btn gv-btn--dark gv-btn--pill gv-btn--block" style="margin-top: 12px;">
+                Add More Items →
+              </a>
+            } @else {
+              <a routerLink="/checkout" class="gv-btn gv-btn--primary gv-btn--pill gv-btn--block" style="margin-top: 16px;">
+                Proceed to Checkout →
+              </a>
+            }
           </aside>
         </div>
       }

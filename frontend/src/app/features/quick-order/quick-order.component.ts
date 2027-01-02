@@ -98,15 +98,21 @@ import { Category, Product, ProductVariant } from '../../core/models';
           <div class="gv-container gv-qo-sticky__inner">
             <div>
               <strong>{{ c.totalItemCount }} item(s) • ₹{{ c.totalAmount | number:'1.0-0' }}</strong>
-              <span>{{ c.subtotal >= c.freeDeliveryThreshold ? 'Free Delivery Unlocked!' : 'Add ₹' + ((c.freeDeliveryThreshold - c.subtotal) | number:'1.0-0') + ' for Free Delivery' }}</span>
+              @if (c.subtotal < (c.minOrderAmount || 500)) {
+                <span>Min order ₹{{ (c.minOrderAmount || 500) | number:'1.0-0' }} — Add ₹{{ ((c.minOrderAmount || 500) - c.subtotal) | number:'1.0-0' }} more</span>
+              } @else {
+                <span>{{ c.subtotal >= c.freeDeliveryThreshold ? 'Free Delivery Unlocked!' : 'Add ₹' + ((c.freeDeliveryThreshold - c.subtotal) | number:'1.0-0') + ' for Free Delivery' }}</span>
+              }
             </div>
             <div class="gv-qo-sticky__btns">
               <button class="gv-btn gv-btn--outline gv-btn--sm gv-wa-btn" (click)="orderOnWhatsApp()">
                 WhatsApp
               </button>
-              <a routerLink="/checkout" class="gv-btn gv-btn--primary gv-btn--pill gv-btn--sm">
-                {{ i18n.t('checkoutBtn') }} →
-              </a>
+              @if (c.subtotal >= (c.minOrderAmount || 500)) {
+                <a routerLink="/checkout" class="gv-btn gv-btn--primary gv-btn--pill gv-btn--sm">
+                  {{ i18n.t('checkoutBtn') }} →
+                </a>
+              }
             </div>
           </div>
         </div>

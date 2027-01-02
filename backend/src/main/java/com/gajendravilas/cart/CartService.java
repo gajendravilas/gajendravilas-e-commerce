@@ -236,6 +236,7 @@ public class CartService {
 
         BigDecimal freeThreshold = settingDecimal("checkout.free_delivery_threshold", "999.00");
         BigDecimal defaultFee = settingDecimal("checkout.default_delivery_fee", "60.00");
+        BigDecimal minOrderAmount = settingDecimal("checkout.min_order_amount", "500.00");
         BigDecimal delivery = (subtotal.compareTo(BigDecimal.ZERO) == 0 || subtotal.compareTo(freeThreshold) >= 0)
                 ? BigDecimal.ZERO
                 : defaultFee;
@@ -253,6 +254,7 @@ public class CartService {
                 .taxAmount(taxTotal)
                 .estimatedDeliveryCharge(delivery)
                 .freeDeliveryThreshold(freeThreshold)
+                .minOrderAmount(minOrderAmount)
                 .totalAmount(total)
                 .build();
     }

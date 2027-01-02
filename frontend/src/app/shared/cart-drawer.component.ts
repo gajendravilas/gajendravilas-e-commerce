@@ -87,8 +87,18 @@ import { ToastService } from '../core/toast.service';
                 <div class="gv-totals__grand"><span>Total</span><span>₹{{ c.totalAmount | number:'1.2-2' }}</span></div>
               </div>
 
-              <button class="gv-btn gv-btn--dark gv-btn--pill gv-btn--block" (click)="goToCheckout()">
-                Proceed to Checkout →
+              @if (c.subtotal < (c.minOrderAmount || 500)) {
+                <div class="gv-min-warn">
+                  Minimum order is <strong>₹{{ (c.minOrderAmount || 500) | number:'1.0-0' }}</strong>. Add <strong>₹{{ ((c.minOrderAmount || 500) - c.subtotal) | number:'1.0-0' }}</strong> more to checkout.
+                </div>
+              }
+
+              <button
+                class="gv-btn gv-btn--dark gv-btn--pill gv-btn--block"
+                [disabled]="c.subtotal < (c.minOrderAmount || 500)"
+                (click)="goToCheckout()"
+              >
+                {{ c.subtotal < (c.minOrderAmount || 500) ? ('Minimum Order ₹' + ((c.minOrderAmount || 500) | number:'1.0-0')) : 'Proceed to Checkout →' }}
               </button>
               <button type="button" class="gv-btn gv-btn--outline gv-btn--pill gv-btn--block gv-wa-bag-btn" (click)="orderOnWhatsApp()">
                 Order This Bag on WhatsApp
@@ -266,6 +276,16 @@ import { ToastService } from '../core/toast.service';
       font-size: 1rem;
       font-weight: 700;
       color: var(--gv-text-primary);
+    }
+    .gv-min-warn {
+      background: var(--gv-warning-bg);
+      color: var(--gv-warning);
+      border: 1px solid #F2D08B;
+      border-radius: var(--gv-radius-sm);
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      margin-bottom: 10px;
+      text-align: center;
     }
     .gv-wa-bag-btn {
       margin-top: 8px;

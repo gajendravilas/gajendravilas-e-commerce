@@ -70,6 +70,7 @@ public class CartDtos {
         private BigDecimal taxAmount;
         private BigDecimal estimatedDeliveryCharge;
         private BigDecimal freeDeliveryThreshold;
+        private BigDecimal minOrderAmount;
         private BigDecimal totalAmount;
     }
 }

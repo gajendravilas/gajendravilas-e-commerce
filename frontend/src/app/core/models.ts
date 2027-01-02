@@ -127,6 +127,7 @@ export interface Cart {
   taxAmount: number;
   estimatedDeliveryCharge: number;
   freeDeliveryThreshold: number;
+  minOrderAmount: number;
   totalAmount: number;
 }
 

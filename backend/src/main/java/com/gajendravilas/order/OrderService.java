@@ -84,6 +84,13 @@ public class OrderService {
             taxTotal = taxTotal.add(lineTax);
         }
 
+        // Enforce configurable global minimum order amount (default Rs. 500)
+        BigDecimal globalMinOrder = settingDecimal("checkout.min_order_amount", "500.00");
+        if (subtotal.compareTo(globalMinOrder) < 0) {
+            throw ApiException.badRequest("Minimum order value is ₹" + globalMinOrder.stripTrailingZeros().toPlainString()
+                    + ". Please add ₹" + globalMinOrder.subtract(subtotal).setScale(2, RoundingMode.HALF_UP) + " more to checkout.");
+        }
+
         // Validate delivery zone & delivery charge
         BigDecimal deliveryCharge = BigDecimal.ZERO;
         if (!isPickup) {
