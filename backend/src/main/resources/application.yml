@@ -94,6 +94,9 @@ app:
     api-url: ${WHATSAPP_API_URL:https://graph.facebook.com/v20.0}
     phone-number-id: ${WHATSAPP_PHONE_NUMBER_ID:}
     access-token: ${WHATSAPP_ACCESS_TOKEN:}
+  otp:
+    expiry-minutes: ${APP_OTP_EXPIRY_MINUTES:5}
+    expose-in-response: ${APP_OTP_EXPOSE_IN_RESPONSE:true}
   bootstrap:
     admin-email: ${APP_BOOTSTRAP_ADMIN_EMAIL:admin@gajendravilas.com}
     admin-password: ${APP_BOOTSTRAP_ADMIN_PASSWORD:ChangeMe@GV1978!}

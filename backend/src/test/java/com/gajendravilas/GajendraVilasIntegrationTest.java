@@ -257,5 +257,35 @@ class GajendraVilasIntegrationTest {
         mockMvc.perform(get("/api/v1/orders/track/" + orderNumber))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.status").value("REFUNDED"));
+
+        // 9. Customer Mobile Number + OTP Login flow
+        MvcResult otpReqRes = mockMvc.perform(post("/api/v1/auth/otp/request")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("phone", "9876501234"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.phone").value("+919876501234"))
+                .andExpect(jsonPath("$.data.demoOtp").isNotEmpty())
+                .andReturn();
+        String demoOtp = objectMapper.readTree(otpReqRes.getResponse().getContentAsString())
+                .get("data").get("demoOtp").asText();
+
+        // Wrong OTP is rejected
+        mockMvc.perform(post("/api/v1/auth/otp/verify")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("phone", "9876501234", "otp", "000000"))))
+                .andExpect(status().isUnauthorized());
+
+        // Valid OTP creates customer & returns JWT
+        mockMvc.perform(post("/api/v1/auth/otp/verify")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "phone", "9876501234",
+                                "otp", demoOtp,
+                                "fullName", "Senthil Murugan"
+                        ))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.accessToken").isNotEmpty())
+                .andExpect(jsonPath("$.data.user.fullName").value("Senthil Murugan"))
+                .andExpect(jsonPath("$.data.user.phone").value("+919876501234"));
     }
 }

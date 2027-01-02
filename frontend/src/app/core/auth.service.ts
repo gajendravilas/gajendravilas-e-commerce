@@ -42,6 +42,19 @@ export class AuthService {
     );
   }
 
+  requestOtp(phone: string): Observable<ApiResponse<{ phone: string; expiresInSeconds: number; existingCustomer: boolean; demoOtp?: string }>> {
+    return this.http.post<ApiResponse<{ phone: string; expiresInSeconds: number; existingCustomer: boolean; demoOtp?: string }>>(
+      `${this.base}/otp/request`,
+      { phone }
+    );
+  }
+
+  verifyOtp(payload: { phone: string; otp: string; fullName?: string }): Observable<ApiResponse<AuthResponse>> {
+    return this.http.post<ApiResponse<AuthResponse>>(`${this.base}/otp/verify`, payload).pipe(
+      tap((res) => this.persistSession(res.data))
+    );
+  }
+
   refresh(): Observable<ApiResponse<AuthResponse>> {
     const refreshToken = this.getRefreshToken();
     return this.http.post<ApiResponse<AuthResponse>>(`${this.base}/refresh`, { refreshToken }).pipe(

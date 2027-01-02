@@ -37,7 +37,7 @@ public class RateLimitingFilter extends OncePerRequestFilter {
             return;
         }
         boolean isAuthEndpoint = path.startsWith("/api/v1/auth/login") || path.startsWith("/api/v1/auth/register")
-                || path.startsWith("/api/v1/auth/forgot-password");
+                || path.startsWith("/api/v1/auth/forgot-password") || path.startsWith("/api/v1/auth/otp/");
         int limit = isAuthEndpoint ? authLimit : generalLimit;
         String ip = request.getHeader("X-Forwarded-For");
         if (ip == null || ip.isBlank()) ip = request.getRemoteAddr();

@@ -65,7 +65,8 @@ public class SecurityConfig {
                         .requestMatchers("/actuator/health", "/actuator/info").permitAll()
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/api-docs/**").permitAll()
                         .requestMatchers("/api/v1/auth/register", "/api/v1/auth/login", "/api/v1/auth/refresh",
-                                "/api/v1/auth/forgot-password", "/api/v1/auth/reset-password", "/api/v1/auth/logout").permitAll()
+                                "/api/v1/auth/forgot-password", "/api/v1/auth/reset-password", "/api/v1/auth/logout",
+                                "/api/v1/auth/otp/request", "/api/v1/auth/otp/verify").permitAll()
                         // Public Storefront Catalog, Stores, Delivery Serviceability, CMS, Newsletter
                         .requestMatchers(HttpMethod.GET, "/api/v1/categories/**", "/api/v1/products/**",
                                 "/api/v1/stores/**", "/api/v1/delivery/**", "/api/v1/content/**").permitAll()

@@ -9,8 +9,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.security.SecureRandom;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
@@ -22,15 +24,23 @@ public class AuthService {
     private final RoleRepository roleRepository;
     private final RefreshTokenRepository refreshTokenRepository;
     private final PasswordResetTokenRepository passwordResetTokenRepository;
+    private final OtpVerificationRepository otpVerificationRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final AuditService auditService;
+    private final SecureRandom otpRandom = new SecureRandom();
 
     @Value("${app.security.max-failed-login-attempts:5}")
     private int maxFailedAttempts;
 
     @Value("${app.security.lockout-minutes:15}")
     private int lockoutMinutes;
+
+    @Value("${app.otp.expiry-minutes:5}")
+    private int otpExpiryMinutes;
+
+    @Value("${app.otp.expose-in-response:true}")
+    private boolean exposeOtpInResponse;
 
     @Transactional
     public AuthDtos.AuthResponse register(AuthDtos.RegisterRequest req) {
@@ -46,7 +56,7 @@ public class AuthService {
                 .passwordHash(passwordEncoder.encode(req.getPassword()))
                 .fullName(req.getFullName().trim())
                 .phone(req.getPhone() != null ? req.getPhone().trim() : null)
-                .roles(Set.of(customerRole))
+                .roles(new HashSet<>(Set.of(customerRole)))
                 .build();
         user = userRepository.save(user);
         auditService.record(user.getId(), user.getEmail(), "REGISTER", "USER", user.getId().toString(), "Customer registered");
@@ -155,6 +165,97 @@ public class AuthService {
         passwordResetTokenRepository.save(prt);
         refreshTokenRepository.revokeAllForUser(user.getId(), Instant.now());
         auditService.record(user.getId(), user.getEmail(), "PASSWORD_RESET_COMPLETED", "USER", user.getId().toString(), "Password updated");
+    }
+
+    @Transactional
+    public AuthDtos.OtpDispatchResponse requestMobileOtp(String rawPhone) {
+        String phone = normalizeIndianPhone(rawPhone);
+        String otp = String.format("%06d", otpRandom.nextInt(1_000_000));
+        OtpVerification record = OtpVerification.builder()
+                .phone(phone)
+                .otpHash(jwtService.sha256Hex(phone + ":" + otp))
+                .expiresAt(Instant.now().plus(otpExpiryMinutes, ChronoUnit.MINUTES))
+                .build();
+        otpVerificationRepository.save(record);
+
+        boolean exists = userRepository.findFirstByPhoneAndDeletedAtIsNull(phone).isPresent();
+        log.info("Mobile OTP generated for {} (expires in {}m)", phone, otpExpiryMinutes);
+        auditService.record(null, phone, "OTP_REQUESTED", "USER", phone, "Mobile login OTP dispatched");
+
+        return AuthDtos.OtpDispatchResponse.builder()
+                .phone(phone)
+                .expiresInSeconds(otpExpiryMinutes * 60)
+                .existingCustomer(exists)
+                .demoOtp(exposeOtpInResponse ? otp : null)
+                .build();
+    }
+
+    @Transactional
+    public AuthDtos.AuthResponse verifyMobileOtp(AuthDtos.OtpVerifyRequest req) {
+        String phone = normalizeIndianPhone(req.getPhone());
+        OtpVerification record = otpVerificationRepository.findTopByPhoneAndVerifiedFalseOrderByCreatedAtDesc(phone)
+                .orElseThrow(() -> ApiException.unauthorized("No active OTP found. Please request a new OTP."));
+
+        if (record.getExpiresAt().isBefore(Instant.now())) {
+            throw ApiException.unauthorized("OTP has expired. Please request a new OTP.");
+        }
+        if (record.getAttempts() >= 5) {
+            throw ApiException.forbidden("Too many invalid OTP attempts. Please request a new OTP.");
+        }
+
+        String candidateHash = jwtService.sha256Hex(phone + ":" + req.getOtp().trim());
+        if (!candidateHash.equals(record.getOtpHash())) {
+            record.setAttempts(record.getAttempts() + 1);
+            otpVerificationRepository.save(record);
+            throw ApiException.unauthorized("Invalid OTP. Please try again.");
+        }
+
+        record.setVerified(true);
+        otpVerificationRepository.save(record);
+
+        User user = userRepository.findFirstByPhoneAndDeletedAtIsNull(phone).orElseGet(() -> {
+            Role customerRole = roleRepository.findByName("CUSTOMER")
+                    .orElseThrow(() -> ApiException.badRequest("CUSTOMER role not initialized"));
+            String digits = phone.replaceAll("[^0-9]", "");
+            String name = (req.getFullName() != null && !req.getFullName().isBlank())
+                    ? req.getFullName().trim()
+                    : "Gajendra Vilas Customer";
+            User created = User.builder()
+                    .email(digits + "@mobile.gajendravilas.com")
+                    .passwordHash(passwordEncoder.encode(UUID.randomUUID().toString()))
+                    .fullName(name)
+                    .phone(phone)
+                    .emailVerified(true)
+                    .roles(new HashSet<>(Set.of(customerRole)))
+                    .build();
+            return userRepository.save(created);
+        });
+
+        if (!user.isActive()) {
+            throw ApiException.forbidden("Account is deactivated. Please contact support.");
+        }
+        if (req.getFullName() != null && !req.getFullName().isBlank() && "Gajendra Vilas Customer".equals(user.getFullName())) {
+            user.setFullName(req.getFullName().trim());
+        }
+        user.setLastLoginAt(Instant.now());
+        user = userRepository.save(user);
+
+        auditService.record(user.getId(), user.getEmail(), "OTP_LOGIN", "USER", user.getId().toString(), "Signed in via mobile OTP: " + phone);
+        return issueTokens(user, UUID.randomUUID());
+    }
+
+    public static String normalizeIndianPhone(String raw) {
+        if (raw == null) throw ApiException.badRequest("Mobile number is required");
+        String digits = raw.replaceAll("[^0-9]", "");
+        if (digits.length() == 12 && digits.startsWith("91")) {
+            digits = digits.substring(2);
+        } else if (digits.length() == 11 && digits.startsWith("0")) {
+            digits = digits.substring(1);
+        }
+        if (!digits.matches("^[6-9]\\d{9}$")) {
+            throw ApiException.badRequest("Please enter a valid 10-digit Indian mobile number");
+        }
+        return "+91" + digits;
     }
 
     public AuthDtos.UserSummary toSummary(User user) {

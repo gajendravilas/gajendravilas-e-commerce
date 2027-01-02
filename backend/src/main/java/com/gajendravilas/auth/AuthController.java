@@ -33,6 +33,18 @@ public class AuthController {
         return ResponseEntity.ok(ApiResponse.ok("Signed in successfully", authService.login(req)));
     }
 
+    @PostMapping("/otp/request")
+    @Operation(summary = "Request a 6-digit login OTP for an Indian mobile number")
+    public ResponseEntity<ApiResponse<AuthDtos.OtpDispatchResponse>> requestOtp(@Valid @RequestBody AuthDtos.OtpRequest req) {
+        return ResponseEntity.ok(ApiResponse.ok("OTP sent to your mobile number", authService.requestMobileOtp(req.getPhone())));
+    }
+
+    @PostMapping("/otp/verify")
+    @Operation(summary = "Verify mobile OTP and sign in (auto-creates customer account on first login)")
+    public ResponseEntity<ApiResponse<AuthDtos.AuthResponse>> verifyOtp(@Valid @RequestBody AuthDtos.OtpVerifyRequest req) {
+        return ResponseEntity.ok(ApiResponse.ok("Signed in with mobile number", authService.verifyMobileOtp(req)));
+    }
+
     @PostMapping("/refresh")
     @Operation(summary = "Rotate refresh token and issue new access token")
     public ResponseEntity<ApiResponse<AuthDtos.AuthResponse>> refresh(@Valid @RequestBody AuthDtos.RefreshRequest req) {

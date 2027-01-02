@@ -11,6 +11,7 @@ import java.util.UUID;
 
 public interface UserRepository extends JpaRepository<User, UUID> {
     Optional<User> findByEmailIgnoreCaseAndDeletedAtIsNull(String email);
+    Optional<User> findFirstByPhoneAndDeletedAtIsNull(String phone);
     boolean existsByEmailIgnoreCase(String email);
 
     @Query("""

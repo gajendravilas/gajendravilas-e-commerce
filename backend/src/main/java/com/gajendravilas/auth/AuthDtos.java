@@ -63,6 +63,37 @@ public class AuthDtos {
     }
 
     @Data
+    public static class OtpRequest {
+        @NotBlank(message = "Mobile number is required")
+        @Size(min = 10, max = 20, message = "Enter a valid 10-digit mobile number")
+        private String phone;
+    }
+
+    @Data
+    public static class OtpVerifyRequest {
+        @NotBlank(message = "Mobile number is required")
+        private String phone;
+
+        @NotBlank(message = "6-digit OTP is required")
+        @Size(min = 6, max = 6, message = "OTP must be 6 digits")
+        private String otp;
+
+        @Size(max = 150)
+        private String fullName;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class OtpDispatchResponse {
+        private String phone;
+        private int expiresInSeconds;
+        private boolean existingCustomer;
+        private String demoOtp;
+    }
+
+    @Data
     @Builder
     @NoArgsConstructor
     @AllArgsConstructor
